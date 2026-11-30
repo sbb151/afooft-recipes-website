@@ -724,6 +724,12 @@
    ]
   },
   {
+   "kept": "Thanksgiving 2026 Edit.docx",
+   "excluded": [
+    "Thanksgiving 2026.docx"
+   ]
+  },
+  {
    "kept": "Thanksgiving Ombré Gratin.docx",
    "excluded": [
     "Thanksgiving Ombré Gratin.pdf"
@@ -1151,10 +1157,6 @@
   {
    "file": "Thanksgiving 2025.docx",
    "reason": "not a recipe: menu of dish names"
-  },
-  {
-   "file": "Thanksgiving 2026.docx",
-   "reason": "no readable text (probably a scan)"
   },
   {
    "file": "Thanksgiving 2026.pdf",
