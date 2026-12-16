@@ -288,6 +288,12 @@
    ]
   },
   {
+   "kept": "Christmas 2026.docx",
+   "excluded": [
+    "Christmas 2026.pdf"
+   ]
+  },
+  {
    "kept": "Christmas Salad.docx",
    "excluded": [
     "Christmas Salad.pdf"
