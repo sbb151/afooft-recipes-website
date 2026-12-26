@@ -16,6 +16,7 @@
 <div id="app" class="app" data-view="list">
   <aside class="sidebar" id="sidebar">
     <div class="brand">AFOOFT <span>Recipes</span></div>
+    <button class="side-shop" id="shopSide">🛒 Shopping list <span class="n shop-count"></span></button>
     <nav id="categories" class="categories" aria-label="Categories"></nav>
     <button class="side-link" id="settingsBtn">⚙︎ Editing settings</button>
   </aside>
@@ -26,6 +27,7 @@
       <div class="search">
         <input id="search" type="search" placeholder="Search recipes or ingredients" autocomplete="off">
       </div>
+      <button class="icon-btn shop-btn" id="shopBtn" aria-label="Shopping list" title="Shopping list">🛒<span class="shop-count"></span></button>
       <button class="icon-btn" id="addBtn" aria-label="Add a recipe" title="Add a recipe">＋</button>
     </header>
     <div class="list-meta"><span id="listTitle">All recipes</span> <span id="listCount" class="muted"></span></div>
@@ -37,6 +39,10 @@
   </main>
 </div>
 <div class="scrim" id="scrim"></div>
+<script src="groceries-data.js"></script>
+<script src="groceries.js"></script>
+<script src="sync.js"></script>
+<script src="shopping.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

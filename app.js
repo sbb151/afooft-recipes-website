@@ -177,6 +177,10 @@
 
   // ---------- render: detail ----------
   let scale = 1;
+  async function fetchRecipe(id) {
+    const meta = byId.get(id);
+    return { ...(meta._full || await (await fetch(`data/r/${id}.json`)).json()), id, file: meta.f };
+  }
   async function showRecipe(id) {
     const meta = byId.get(id);
     if (!meta) { detailEl.innerHTML = '<div class="empty-detail">Recipe not found.</div>'; return; }
@@ -189,14 +193,11 @@
     recent = [id, ...recent.filter(x => x !== id)].slice(0, 30);
     store.set('recent', recent);
 
-    let r = meta._full;
-    if (!r) {
-      try { r = await (await fetch(`data/r/${id}.json`)).json(); }
-      catch { detailEl.innerHTML = '<div class="empty-detail">This recipe isn’t available offline yet.</div>'; return; }
-    }
-    r = { ...r, id, file: meta.f };
+    let r;
+    try { r = await fetchRecipe(id); }
+    catch { if (currentId === id) detailEl.innerHTML = '<div class="empty-detail">This recipe isn’t available offline yet.</div>'; return; }
     if (currentId !== id) return;
-    scale = 1;
+    scale = shopping?.scaleOf(id) || 1;          // shopped for at × 2, so cook it at × 2
     document.title = `${r.title} · AFOOFT Recipes`;
     renderDetail(r);
     detailEl.scrollTop = 0;
@@ -216,7 +217,7 @@
       : (n++, `<li data-i="${i}" class="${i === state.step ? 'current' : ''} ${i < state.step ? 'done' : ''}">${esc(x)}</li>`)).join('');
     const body = (r.ingredients?.length && r.directions?.length)
       ? `<div class="cols">
-          <section>${ing ? `<h2>Ingredients</h2><ul class="ingredients">${ing}</ul>` : ''}</section>
+          <section>${ing ? `<h2>Ingredients ${shopping?.recipeButton(r, scale) || ''}</h2><ul class="ingredients">${ing}</ul>` : ''}</section>
           <section>${steps ? `<h2>Directions</h2><ol class="steps">${steps}</ol>` : ''}
             ${r.notes ? `<h2>Notes</h2><div class="notes">${esc(r.notes)}</div>` : ''}</section>
         </div>`
@@ -266,6 +267,7 @@
       });
       save();
     });
+    shopping?.wireRecipe(r, scale, () => renderDetail(r));
     $('#favBtn').onclick = () => {
       favorites.has(r.id) ? favorites.delete(r.id) : favorites.add(r.id);
       store.set('favorites', [...favorites]);
@@ -434,11 +436,20 @@
     });
   }
 
-  function toast(msg) {
+  // action: { label, run } adds a button, such as Undo
+  function toast(msg, action) {
+    document.querySelectorAll('.toast').forEach(t => t.remove());
     const t = document.createElement('div');
     t.className = 'toast'; t.textContent = msg;
+    t.setAttribute('role', 'status');
+    if (action) {
+      const b = document.createElement('button');
+      b.textContent = action.label;
+      b.onclick = () => { t.remove(); action.run(); };
+      t.append(b);
+    }
     document.body.appendChild(t);
-    setTimeout(() => t.remove(), 3500);
+    setTimeout(() => t.remove(), action ? 6000 : 3500);
   }
 
   // ---------- settings ----------
@@ -447,9 +458,9 @@
     d.className = 'modal';
     const has = !!store.get('token', '');
     d.innerHTML = `<form class="sheet">
-      <h2>Editing</h2>
+      <h2>Editing and syncing</h2>
       ${why ? `<p>${esc(why)}</p>` : ''}
-      <p>Adding, editing and deleting saves to the site's GitHub repository, so this device needs a GitHub key.
+      <p>Adding, editing and deleting recipes and syncing the shopping list save to the site's GitHub repository, so this device needs a GitHub key.
       It stays on this device only. Make one at
       <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained tokens</a>:
       under Repository access pick <b>Only select repositories</b> → <b>afooft-recipes-website</b>, and under
@@ -462,7 +473,7 @@
     document.body.appendChild(d);
     const close = () => d.remove();
     d.querySelector('#close').onclick = close;
-    d.querySelector('#forget')?.addEventListener('click', () => { store.set('token', ''); close(); });
+    d.querySelector('#forget')?.addEventListener('click', () => { store.set('token', ''); close(); shopping?.keyChanged(); });
     d.querySelector('form').onsubmit = async e => {
       e.preventDefault();
       const t = new FormData(e.target).get('token').trim();
@@ -470,7 +481,8 @@
       const res = await fetch(`https://api.github.com/repos/${REPO}`, { headers: { Authorization: `Bearer ${t}` } }).catch(() => null);
       const j = res?.ok ? await res.json() : null;
       if (!j?.permissions?.push) { alert('That key can’t write to afooft-recipes-website. Check the repository and the Contents permission.'); return; }
-      store.set('token', t); close(); toast('This device can now add, edit and delete recipes.');
+      store.set('token', t); close(); toast('This device can now edit recipes and sync the shopping list.');
+      shopping?.keyChanged();
     };
   }
 
@@ -491,28 +503,48 @@
     else if (wantWake && !wakeLock) toggleWake();
   });
 
+  // ---------- shopping list (shopping.js) ----------
+  // The ?. guards cover the few minutes after an update when a browser can hold a new app.js and an old index.html.
+  const shopping = window.Shopping?.({
+    store, esc, fmtQty, scaleLine, toast, detailEl, app, toggleWake, openSettings, repo: REPO,
+    isAwake: () => !!wakeLock,
+    getRecipe: async id => { await loaded; return fetchRecipe(id); },
+  });
+  const onShopping = () => !!shopping && /^#\/shopping\b/.test(location.hash);
+  function openShopping() {
+    app.classList.remove('menu');
+    if (onShopping()) route(); else location.hash = '#/shopping';
+  }
+
   // ---------- routing ----------
   function route() {
     const m = location.hash.match(/^#\/r\/([\w-]+)/);
+    const shop = onShopping();
     if (m) showRecipe(m[1]);
-    else {
+    else if (shop) {
+      currentId = null;
+      listEl.querySelector('a.active')?.classList.remove('active');
+      shopping.route(location.hash);
+    } else {
       app.dataset.view = 'list';
       currentId = null;
       document.title = 'AFOOFT Recipes';
-      if (!matchMedia('(max-width: 760px)').matches && !detailEl.querySelector('.recipe')) {
+      if (!matchMedia('(max-width: 760px)').matches && (!detailEl.querySelector('.recipe') || shopping?.isOpen())) {
         detailEl.innerHTML = '<div class="empty-detail">Pick a recipe to start cooking.</div>';
       }
     }
-    if (!listEl.children.length || !m) renderList();
+    if (!listEl.children.length || !(m || shop)) renderList();
   }
   window.addEventListener('hashchange', route);
 
   $('#menuBtn').onclick = () => app.classList.toggle('menu');
   $('#addBtn').onclick = () => openEditor(null);
+  for (const id of ['#shopBtn', '#shopSide']) $(id)?.addEventListener('click', openShopping);
   $('#settingsBtn').onclick = () => { app.classList.remove('menu'); openSettings(); };
   $('#scrim').onclick = () => app.classList.remove('menu');
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-  load();
+  const loaded = load();
+  if (onShopping()) shopping.route(location.hash);   // the list is on this device, so don't wait for the recipes
 })();
