@@ -128,6 +128,8 @@ button { font: inherit; color: inherit; }
 
 .shopping { max-width: 720px; }
 .shopping h1 { font-family: var(--serif); font-size: 34px; line-height: 1.15; margin: 0 0 12px; }
+.shop-sync { font-size: 14px; margin: -6px 0 12px; min-height: 20px; }
+.shop-sync button { background: none; border: 0; padding: 4px 6px; color: var(--accent); font-weight: 600; cursor: pointer; }
 .shopping ul { list-style: none; margin: 0; padding: 0; }
 .shop-recipes { margin-bottom: 14px !important; }
 .shop-recipes li { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
@@ -200,7 +202,7 @@ button { font: inherit; color: inherit; }
   .shop-check .buy { max-width: 9.5em; font-size: 15px; }
 }
 @media print {
-  .sidebar, .list-pane, .toolbar, .shop-add, .shop-new, .shop-progress, .shop-open, .shop-need, .shop-recipes button, .toast { display: none !important; }
+  .sidebar, .list-pane, .toolbar, .shop-sync, .shop-add, .shop-new, .shop-progress, .shop-open, .shop-need, .shop-recipes button, .toast { display: none !important; }
   .shop-item { break-inside: avoid; }
   .app { display: block; height: auto; }
   .detail-pane { overflow: visible; }

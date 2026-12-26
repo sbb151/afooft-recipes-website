@@ -458,9 +458,9 @@
     d.className = 'modal';
     const has = !!store.get('token', '');
     d.innerHTML = `<form class="sheet">
-      <h2>Editing</h2>
+      <h2>Editing and syncing</h2>
       ${why ? `<p>${esc(why)}</p>` : ''}
-      <p>Adding, editing and deleting saves to the site's GitHub repository, so this device needs a GitHub key.
+      <p>Adding, editing and deleting recipes and syncing the shopping list save to the site's GitHub repository, so this device needs a GitHub key.
       It stays on this device only. Make one at
       <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained tokens</a>:
       under Repository access pick <b>Only select repositories</b> → <b>afooft-recipes-website</b>, and under
@@ -473,7 +473,7 @@
     document.body.appendChild(d);
     const close = () => d.remove();
     d.querySelector('#close').onclick = close;
-    d.querySelector('#forget')?.addEventListener('click', () => { store.set('token', ''); close(); });
+    d.querySelector('#forget')?.addEventListener('click', () => { store.set('token', ''); close(); shopping?.keyChanged(); });
     d.querySelector('form').onsubmit = async e => {
       e.preventDefault();
       const t = new FormData(e.target).get('token').trim();
@@ -481,7 +481,8 @@
       const res = await fetch(`https://api.github.com/repos/${REPO}`, { headers: { Authorization: `Bearer ${t}` } }).catch(() => null);
       const j = res?.ok ? await res.json() : null;
       if (!j?.permissions?.push) { alert('That key can’t write to afooft-recipes-website. Check the repository and the Contents permission.'); return; }
-      store.set('token', t); close(); toast('This device can now add, edit and delete recipes.');
+      store.set('token', t); close(); toast('This device can now edit recipes and sync the shopping list.');
+      shopping?.keyChanged();
     };
   }
 
@@ -505,7 +506,7 @@
   // ---------- shopping list (shopping.js) ----------
   // The ?. guards cover the few minutes after an update when a browser can hold a new app.js and an old index.html.
   const shopping = window.Shopping?.({
-    store, esc, fmtQty, scaleLine, toast, detailEl, app, toggleWake,
+    store, esc, fmtQty, scaleLine, toast, detailEl, app, toggleWake, openSettings, repo: REPO,
     isAwake: () => !!wakeLock,
     getRecipe: async id => { await loaded; return fetchRecipe(id); },
   });
