@@ -115,7 +115,55 @@ button { font: inherit; color: inherit; }
 .sheet h2 { margin: 0 0 8px; font-family: var(--serif); }
 .sheet a { color: var(--accent); }
 .toast { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--side); color: var(--side-text);
-  padding: 10px 16px; border-radius: 999px; font-size: 14px; z-index: 60; max-width: calc(100% - 32px); }
+  padding: 10px 16px; border-radius: 20px; font-size: 14px; z-index: 60; width: max-content; max-width: calc(100% - 32px); }
+
+/* Shopping list */
+.shop-btn { position: relative; }
+.icon-btn .shop-count:not(:empty) { position: absolute; top: -3px; right: -3px; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+.side-shop { display: flex; justify-content: space-between; width: 100%; background: none; border: 0; padding: 10px 20px; margin-bottom: 8px; cursor: pointer; font-size: 15px; font-weight: 600; text-align: left; }
+.side-shop:hover { background: rgba(255,255,255,.06); }
+.side-shop .n { color: var(--side-muted); font-size: 13px; font-weight: 400; }
+.cols h2:has(.shop-add) { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.shop-add { margin: -8px 0; text-transform: none; letter-spacing: 0; font-weight: 600; font-family: var(--font); }
+
+.shopping { max-width: 720px; }
+.shopping h1 { font-family: var(--serif); font-size: 34px; line-height: 1.15; margin: 0 0 12px; }
+.shopping ul { list-style: none; margin: 0; padding: 0; }
+.shop-recipes { margin-bottom: 14px !important; }
+.shop-recipes li { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.shop-recipes a { flex: 1; min-width: 0; color: var(--text); text-decoration: none; font-weight: 600; line-height: 1.3; }
+.shop-recipes a:hover { text-decoration: underline; }
+.shop-recipes .x, .shop-detail ul button { background: none; border: 0; color: var(--muted); cursor: pointer; min-width: 40px; min-height: 40px; }
+.shop-new { display: flex; gap: 8px; margin-bottom: 14px; }
+.shop-new input { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); }
+.shop-empty { color: var(--muted); line-height: 1.5; }
+.shop-progress { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); }
+.shop-progress .bar { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.shop-progress .bar i { display: block; height: 100%; background: var(--accent); transition: width .2s; }
+.shop-aisle { margin-top: 22px; }
+.shop-aisle h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--accent); margin: 0; border-bottom: 2px solid var(--accent-soft); padding-bottom: 6px; }
+.shop-aisle > p { font-size: 14px; line-height: 1.45; margin: 10px 0 4px; }
+.shop-home { margin-top: 36px; }
+.shop-item { display: flex; flex-wrap: wrap; align-items: stretch; border-bottom: 1px solid var(--line); }
+.shop-check { flex: 1; min-width: 0; display: grid; grid-template-columns: 24px minmax(0, 1fr) minmax(0, auto); gap: 12px; align-items: center; min-height: 52px; padding: 8px 0; background: none; border: 0; text-align: left; cursor: pointer; line-height: 1.3; }
+.shop-check .box { width: 24px; height: 24px; border: 2px solid var(--muted); border-radius: 50%; display: grid; place-items: center; }
+.shop-check small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.shop-check .buy { font-weight: 700; text-align: right; max-width: 15em; }
+.shop-more-needed { color: var(--accent); }
+.shop-item.done .name, .shop-item.done .buy { color: var(--done); text-decoration: line-through; }
+.shop-item.done .box { background: var(--accent); border-color: var(--accent); }
+.shop-item.done .box::after { content: "✓"; color: #fff; font-size: 15px; font-weight: 700; }
+.shop-open { flex: none; width: 40px; background: none; border: 0; color: var(--muted); font-size: 18px; cursor: pointer; }
+.shop-open[aria-expanded="true"] { transform: scaleY(-1); }
+.shop-need { flex: none; align-self: center; margin-left: 10px; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 7px 12px; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.shop-detail { flex: 1 0 100%; padding: 2px 0 14px 36px; font-size: 15px; line-height: 1.45; }
+.shop-detail li { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.shop-detail li > span { flex: 1; min-width: 0; }
+.shop-detail li a { display: block; color: var(--accent); font-size: 13px; }
+.shop-detail .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.shop-foot { font-size: 13px; line-height: 1.5; margin-top: 28px; }
+.hide-picked .shop-item.done, .hide-picked .shop-aisle.all-done { display: none; }
+.toast button { background: none; border: 0; padding: 0 0 0 14px; font-weight: 700; color: #f0a48c; cursor: pointer; }
 
 /* Cook mode: bigger text */
 .app.cook .recipe { font-size: 20px; }
@@ -147,9 +195,13 @@ button { font: inherit; color: inherit; }
   .hero img { aspect-ratio: 16/10; }
   .hero h1 { font-size: 28px; }
   .cols { grid-template-columns: 1fr; gap: 8px; }
+  .shopping h1 { font-size: 28px; }
+  .shop-check { gap: 10px; }
+  .shop-check .buy { max-width: 9.5em; font-size: 15px; }
 }
 @media print {
-  .sidebar, .list-pane, .toolbar { display: none !important; }
+  .sidebar, .list-pane, .toolbar, .shop-add, .shop-new, .shop-progress, .shop-open, .shop-need, .shop-recipes button, .toast { display: none !important; }
+  .shop-item { break-inside: avoid; }
   .app { display: block; height: auto; }
   .detail-pane { overflow: visible; }
 }

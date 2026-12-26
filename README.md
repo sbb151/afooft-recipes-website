@@ -12,7 +12,8 @@ keep the screen awake while you cook.
 2. `python3 tools/build.py <path to afooft-recipes-source> .` parses each file into title,
    ingredients, directions and notes, assigns categories, drops duplicate recipes (keeping the most
    complete copy), and writes `data/`, `img/` and `data/duplicates.json` (what was left out and why).
-3. The site itself is static: `index.html`, `app.js`, `style.css`, `sw.js`. GitHub Pages serves it
+3. The site itself is static: `index.html`, `app.js`, `shopping.js`, `groceries.js`, `groceries-data.js`,
+   `style.css`, `sw.js`. GitHub Pages serves it
    from the `main` branch.
 
 ## Adding, editing and deleting on the site
@@ -21,6 +22,21 @@ The ＋ button adds a recipe, and ✎ and 🗑 on a recipe edit or delete it. Sa
 (and photos to `img/u/`) through the GitHub API, using a fine-grained GitHub key entered once per device
 under "Editing settings". The key never leaves that device except to talk to GitHub. Deleting never touches
 Dropbox, and `build.py` keeps deleted files out of later rebuilds.
+
+## Shopping list
+
+"Add to shopping list" on a recipe puts its ingredients on the list (🛒), at the scale showing on the recipe.
+The list combines the same ingredient across recipes, groups items by store aisle, and suggests the smallest
+usual US package that covers the total. Salt, oil, spices and other staples wait under "Check your pantry".
+
+- `shopping.js` is the screen. The list is kept on the device (localStorage), like favorites, and works offline.
+  "Send list" makes a link that opens the same list on another device. The list isn't saved to this repository,
+  because the repository is public.
+- `groceries.js` reads ingredient lines and combines them; `groceries-data.js` is the table of ingredients with
+  their aisles, conversions and package sizes. To fix a size or teach it an ingredient, edit that table.
+- `node tools/test_groceries.js` checks the reading, combining and package choices, including every recipe in `data/r`.
+
+It reads the recipe data as it is, so the Dropbox check and `build.py` need no changes.
 
 ## Daily Dropbox check
 
